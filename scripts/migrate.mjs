@@ -2,23 +2,27 @@
 /**
  * Deploy-time database migrator (node-postgres, `pg`).
  *
- * Runs during `npm run build` — on every Vercel deploy — applying pending files
- * in ../migrations to DATABASE_URL. Each file is applied in one transaction and
- * recorded in a `_migrations` table, so it runs once and is safe to re-run.
+ * Runs during `npm run build` — on every production deploy — applying pending
+ * files in ../migrations to DATABASE_URL. Each file is applied in one
+ * transaction and recorded in a `_migrations` table, so it runs once and is
+ * safe to re-run.
  *
  * The read is non-recursive, so the opt-in auth schema under migrations/auth/
  * is not applied to an app that never asked for sign-in.
  *
  * No DATABASE_URL (local / preview builds) -> skip; the PGLite fallback applies
- * the same files at startup instead (see src/lib/db.ts).
+ * the same files at startup instead (see src/lib/db.ts). Hosted Postgres also
+ * re-applies pending files on first query, so a runtime-only DATABASE_URL still
+ * gets the schema.
  */
 import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import pg from "pg";
 import { pendingMigrations } from "./migration-plan.mjs";
+import { pgPoolConfig, readDatabaseUrl } from "./pg-config.mjs";
 
-const databaseUrl = process.env.DATABASE_URL;
+const databaseUrl = readDatabaseUrl();
 if (!databaseUrl) {
   console.log(
     "[migrate] DATABASE_URL not set — skipping (the PGLite fallback migrates itself).",
@@ -42,7 +46,7 @@ async function main() {
     return;
   }
 
-  const pool = new pg.Pool({ connectionString: databaseUrl, max: 1 });
+  const pool = new pg.Pool({ ...pgPoolConfig(databaseUrl), max: 1 });
   const client = await pool.connect();
   try {
     await client.query(

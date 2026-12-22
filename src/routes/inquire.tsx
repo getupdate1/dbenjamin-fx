@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shell } from "@/components/site-shell";
 import { SignInGate } from "@/lib/auth/gates";
@@ -32,9 +32,14 @@ function RegisterPrompt() {
     <div className="max-w-md rounded-2xl border border-line bg-surface p-8">
       <p className="font-serif text-2xl">Register to send a note.</p>
       <p className="mt-2 text-muted">Your messages stay attached to your account.</p>
-      <a href="/login" className="mt-6 inline-flex rounded-full bg-gold text-bg">
-        Create an account
-      </a>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to="/signup" className="inline-flex rounded-full bg-gold px-5 py-3 text-sm font-medium text-bg">
+          Create an account
+        </Link>
+        <Link to="/login" className="inline-flex rounded-full border border-line px-5 py-3 text-sm hover:border-gold">
+          Sign in
+        </Link>
+      </div>
     </div>
   );
 }
@@ -110,7 +115,7 @@ function InquiryDesk() {
           />
         </label>
         {error && <p className="text-sm text-gold">{error}</p>}
-        <button type="submit" disabled={busy} className="rounded-full bg-gold text-bg disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-full bg-gold px-5 py-3 text-sm font-medium text-bg disabled:opacity-60">
           {busy ? "Sending…" : "Send inquiry"}
         </button>
       </form>

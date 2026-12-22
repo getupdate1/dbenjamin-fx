@@ -24,7 +24,10 @@ export const marketBoard = createServerFn({ method: "GET" }).handler(async () =>
     PAIRS.map(async ([symbol, label]) => {
       try {
         const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1m&range=1d`;
-        const res = await fetch(url, { headers: { "user-agent": "DBenjaminFX/1.0" } });
+        const res = await fetch(url, {
+          headers: { "user-agent": "DBenjaminFX/1.0" },
+          signal: AbortSignal.timeout(8000),
+        });
         if (!res.ok) return null;
         const body = (await res.json()) as {
           chart?: { result?: Array<{ meta?: Record<string, number> }> };

@@ -25,6 +25,10 @@ import { Route as ResearchRouteImport } from './routes/research'
 import { Route as RiskRouteImport } from './routes/risk'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AcademyIndexRouteImport } from './routes/academy.index'
+import { Route as AcademySlugRouteImport } from './routes/academy.$slug'
+import { Route as ResearchIndexRouteImport } from './routes/research.index'
+import { Route as ResearchSlugRouteImport } from './routes/research.$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +111,26 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademyIndexRoute = AcademyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AcademyRoute,
+} as any)
+const AcademySlugRoute = AcademySlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AcademyRoute,
+} as any)
+const ResearchIndexRoute = ResearchIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ResearchRoute,
+} as any)
+const ResearchSlugRoute = ResearchSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ResearchRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -116,7 +140,7 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/academy': typeof AcademyRoute
+  '/academy': typeof AcademyRouteWithChildren
   '/admin': typeof AdminRoute
   '/approach': typeof ApproachRoute
   '/calendar': typeof CalendarRoute
@@ -126,16 +150,19 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
   '/privacy': typeof PrivacyRoute
-  '/research': typeof ResearchRoute
+  '/research': typeof ResearchRouteWithChildren
   '/risk': typeof RiskRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/academy/$slug': typeof AcademySlugRoute
+  '/research/$slug': typeof ResearchSlugRoute
+  '/academy/': typeof AcademyIndexRoute
+  '/research/': typeof ResearchIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/academy': typeof AcademyRoute
   '/admin': typeof AdminRoute
   '/approach': typeof ApproachRoute
   '/calendar': typeof CalendarRoute
@@ -145,17 +172,20 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
   '/privacy': typeof PrivacyRoute
-  '/research': typeof ResearchRoute
   '/risk': typeof RiskRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/academy/$slug': typeof AcademySlugRoute
+  '/research/$slug': typeof ResearchSlugRoute
+  '/academy': typeof AcademyIndexRoute
+  '/research': typeof ResearchIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/academy': typeof AcademyRoute
+  '/academy': typeof AcademyRouteWithChildren
   '/admin': typeof AdminRoute
   '/approach': typeof ApproachRoute
   '/calendar': typeof CalendarRoute
@@ -165,10 +195,14 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/markets': typeof MarketsRoute
   '/privacy': typeof PrivacyRoute
-  '/research': typeof ResearchRoute
+  '/research': typeof ResearchRouteWithChildren
   '/risk': typeof RiskRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/academy/$slug': typeof AcademySlugRoute
+  '/research/$slug': typeof ResearchSlugRoute
+  '/academy/': typeof AcademyIndexRoute
+  '/research/': typeof ResearchIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
@@ -190,12 +224,15 @@ export interface FileRouteTypes {
     | '/risk'
     | '/signup'
     | '/terms'
+    | '/academy/$slug'
+    | '/research/$slug'
+    | '/academy/'
+    | '/research/'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/academy'
     | '/admin'
     | '/approach'
     | '/calendar'
@@ -205,10 +242,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/markets'
     | '/privacy'
-    | '/research'
     | '/risk'
     | '/signup'
     | '/terms'
+    | '/academy/$slug'
+    | '/research/$slug'
+    | '/academy'
+    | '/research'
     | '/api/auth/$'
   id:
     | '__root__'
@@ -228,13 +268,17 @@ export interface FileRouteTypes {
     | '/risk'
     | '/signup'
     | '/terms'
+    | '/academy/$slug'
+    | '/research/$slug'
+    | '/academy/'
+    | '/research/'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AcademyRoute: typeof AcademyRoute
+  AcademyRoute: typeof AcademyRouteWithChildren
   AdminRoute: typeof AdminRoute
   ApproachRoute: typeof ApproachRoute
   CalendarRoute: typeof CalendarRoute
@@ -244,7 +288,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MarketsRoute: typeof MarketsRoute
   PrivacyRoute: typeof PrivacyRoute
-  ResearchRoute: typeof ResearchRoute
+  ResearchRoute: typeof ResearchRouteWithChildren
   RiskRoute: typeof RiskRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
@@ -365,6 +409,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academy/': {
+      id: '/academy/'
+      path: '/'
+      fullPath: '/academy/'
+      preLoaderRoute: typeof AcademyIndexRouteImport
+      parentRoute: typeof AcademyRoute
+    }
+    '/academy/$slug': {
+      id: '/academy/$slug'
+      path: '/$slug'
+      fullPath: '/academy/$slug'
+      preLoaderRoute: typeof AcademySlugRouteImport
+      parentRoute: typeof AcademyRoute
+    }
+    '/research/': {
+      id: '/research/'
+      path: '/'
+      fullPath: '/research/'
+      preLoaderRoute: typeof ResearchIndexRouteImport
+      parentRoute: typeof ResearchRoute
+    }
+    '/research/$slug': {
+      id: '/research/$slug'
+      path: '/$slug'
+      fullPath: '/research/$slug'
+      preLoaderRoute: typeof ResearchSlugRouteImport
+      parentRoute: typeof ResearchRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -375,10 +447,37 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AcademyRouteChildren {
+  AcademySlugRoute: typeof AcademySlugRoute
+  AcademyIndexRoute: typeof AcademyIndexRoute
+}
+
+const AcademyRouteChildren: AcademyRouteChildren = {
+  AcademySlugRoute: AcademySlugRoute,
+  AcademyIndexRoute: AcademyIndexRoute,
+}
+
+const AcademyRouteWithChildren =
+  AcademyRoute._addFileChildren(AcademyRouteChildren)
+
+interface ResearchRouteChildren {
+  ResearchSlugRoute: typeof ResearchSlugRoute
+  ResearchIndexRoute: typeof ResearchIndexRoute
+}
+
+const ResearchRouteChildren: ResearchRouteChildren = {
+  ResearchSlugRoute: ResearchSlugRoute,
+  ResearchIndexRoute: ResearchIndexRoute,
+}
+
+const ResearchRouteWithChildren = ResearchRoute._addFileChildren(
+  ResearchRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AcademyRoute: AcademyRoute,
+  AcademyRoute: AcademyRouteWithChildren,
   AdminRoute: AdminRoute,
   ApproachRoute: ApproachRoute,
   CalendarRoute: CalendarRoute,
@@ -388,7 +487,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MarketsRoute: MarketsRoute,
   PrivacyRoute: PrivacyRoute,
-  ResearchRoute: ResearchRoute,
+  ResearchRoute: ResearchRouteWithChildren,
   RiskRoute: RiskRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,

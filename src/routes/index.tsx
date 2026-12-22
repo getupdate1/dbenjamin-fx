@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SessionClocks } from "@/components/sessions";
 import { Shell } from "@/components/site-shell";
 import { MarketBoard } from "@/components/market-board";
 
@@ -10,28 +11,6 @@ const lenses = [
   { k: "Equities", title: "S&P 500", note: "Global indices" },
   { k: "Crypto", title: "BTC/USD", note: "Digital assets" },
 ];
-
-function SessionClocks() {
-  const now = new Date();
-  const sessions = [
-    ["Sydney", "Australia/Sydney"],
-    ["Tokyo", "Asia/Tokyo"],
-    ["London", "Europe/London"],
-    ["New York", "America/New_York"],
-  ] as const;
-  return (
-    <ul className="mt-6 grid grid-cols-2 gap-4">
-      {sessions.map(([city, zone]) => (
-        <li key={city}>
-          <p className="text-[11px] tracking-[0.16em] text-muted uppercase">{city}</p>
-          <p className="mt-1 font-mono text-2xl">
-            {new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(now)}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function Home() {
   return (
