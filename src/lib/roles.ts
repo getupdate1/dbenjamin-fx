@@ -5,11 +5,19 @@ import { authMiddleware } from "@/lib/auth/middleware";
 /** Desk principals. Register with one of these emails to open the admin desk. */
 export const ADMIN_EMAILS = ["desk@dbenjamin.fx"];
 
+function adminEmails(): string[] {
+  const extra = (process.env.DESK_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  return extra.length > 0 ? extra : ADMIN_EMAILS;
+}
+
 async function resolveRole(userId: string): Promise<"admin" | "client"> {
   const sql = await getSql();
   const users = await sql<{ email: string }>`select email from "user" where id = ${userId}`;
   const email = (users[0]?.email ?? "").toLowerCase();
-  const role = ADMIN_EMAILS.includes(email) ? "admin" : "client";
+  const role = adminEmails().includes(email) ? "admin" : "client";
   await sql`
     insert into staff (user_id, role) values (${userId}, ${role})
     on conflict (user_id) do update set role = ${role}
